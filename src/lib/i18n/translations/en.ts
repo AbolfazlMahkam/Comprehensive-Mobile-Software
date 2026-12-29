@@ -9,11 +9,32 @@ export const en = {
   "action.saving": "Saving…",
   "action.add": "Add",
   "action.back": "Back",
+  "action.continue": "Continue",
+  "action.edit": "Edit",
+  "action.remove": "Remove",
 
   "nav.features": "Features",
   "nav.settings": "Settings",
   "nav.profile": "Personal Profile",
   "nav.aria": "Primary navigation",
+
+  "onboarding.title": "Welcome to mah",
+  "onboarding.subtitle": "Set up your language and account to get started.",
+  "onboarding.language.title": "Choose your language",
+  "onboarding.language.note":
+    "This sets the app language. The date format is locked to this choice and will not change later.",
+  "onboarding.account.title": "Create your account",
+  "onboarding.username": "Username",
+  "onboarding.username.placeholder": "Enter a username",
+  "onboarding.password": "Password",
+  "onboarding.password.placeholder": "Enter a password",
+  "onboarding.avatar": "Profile picture (optional)",
+  "onboarding.avatar.add": "Add photo",
+  "onboarding.avatar.change": "Change photo",
+  "onboarding.avatar.remove": "Remove photo",
+  "onboarding.error.username": "Enter a username.",
+  "onboarding.error.password": "Enter a password.",
+  "onboarding.dateFormat": "Date format",
 
   "features.title": "Features",
   "features.subtitle": "Everything you track, in one place.",
@@ -72,10 +93,13 @@ export const en = {
   "settings.subtitle": "Language, appearance, and app preferences.",
   "settings.language": "Language",
   "settings.language.note":
-    "Choose the language used across the app. Dates follow the selected calendar.",
+    "Choose the app language. The date format was set during first launch and stays the same.",
   "settings.calendar": "Calendar",
   "settings.calendar.gregorian": "Gregorian",
   "settings.calendar.solarHijri": "Solar Hijri",
+  "settings.dateFormat": "Date format",
+  "settings.dateFormat.locked":
+    "Locked to the language you chose on first launch. Changing the app language does not change the date format.",
   "settings.appearance": "Appearance",
   "settings.mode": "Theme mode",
   "settings.mode.auto": "Auto",
@@ -91,10 +115,15 @@ export const en = {
 
   "profile.title": "Personal Profile",
   "profile.subtitle": "Your account and personal details.",
-  "profile.soon.title": "Profile is coming soon",
-  "profile.soon.body":
-    "Personal profile management will be available in a future update. All data currently stays on this device.",
-  "profile.local": "Local-first · private",
+  "profile.username": "Username",
+  "profile.password": "Password",
+  "profile.avatar": "Profile picture",
+  "profile.avatar.add": "Add photo",
+  "profile.avatar.change": "Change photo",
+  "profile.avatar.remove": "Remove photo",
+  "profile.saved": "Profile saved.",
+  "profile.save": "Save profile",
+  "profile.local": "Stored on this device only",
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type CSSProperties } from "react";
-import { useI18n, LOCALES, setLocale, type Locale } from "../lib/i18n";
+import { useI18n, LOCALES, setLocale, type Locale, getLocaleMeta } from "../lib/i18n";
 import {
   DEFAULT_PALETTE_ID,
   THEME_PALETTES,
@@ -80,9 +80,10 @@ function ThemeOption({
 }
 
 export function SettingsPage() {
-  const { t, locale } = useI18n();
+  const { t, locale, dateLocale } = useI18n();
   const mode = useSyncExternalStore(subscribeTheme, getThemeMode);
   const paletteId = useSyncExternalStore(subscribeTheme, getThemePaletteId);
+  const dateLocaleMeta = getLocaleMeta(dateLocale);
 
   return (
     <section className="app-section">
@@ -117,6 +118,14 @@ export function SettingsPage() {
           ))}
         </div>
         <p className="form-note">{t("settings.language.note")}</p>
+
+        <div className="detail-card setting-note-card">
+          <div className="label">{t("settings.dateFormat")}</div>
+          <div className="setting-note-value">
+            {dateLocaleMeta.nativeLabel} · {t(dateLocaleMeta.calendar === "gregorian" ? "settings.calendar.gregorian" : "settings.calendar.solarHijri")}
+          </div>
+          <p className="form-note">{t("settings.dateFormat.locked")}</p>
+        </div>
       </section>
 
       <section className="settings-group">

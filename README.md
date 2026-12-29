@@ -4,11 +4,19 @@ Offline-first Android app built with **Tauri 2**, **React + TypeScript + Vite**,
 
 The app works fully offline. All writes go to SQLite and are recorded in a `sync_outbox` table; the remote synchronization seam is defined but intentionally not implemented yet.
 
+## Onboarding & profile
+
+On first launch, the app requires:
+- **Language selection** (English / Persian / Korean). This sets the UI language and **locks the date format** for the app: Gregorian for English/Korean, Solar Hijri (Jalaali) for Persian. The UI language can be changed later in Settings, but the date format remains the one chosen at first launch.
+- **Account setup**: username and password (required), profile picture (optional).
+
+Profile details (username, password, photo) can be edited later from **Personal Profile**. Data is stored locally on the device (`mah.profile.v1`).
+
 ## Localization
 
 The UI supports three languages (selectable in **Settings → Language**): **English**, **Persian (فارسی)**, and **Korean (한국어)**. Locale is persisted in `localStorage` (`mah.locale.v1`), the document `lang`/`dir` are updated at runtime (Persian renders RTL), and the initial locale is detected from the device language.
 
-- Dates: **Gregorian** for English and Korean; **Solar Hijri (Jalaali)** for Persian, with Persian digits and month names (`src/lib/i18n/dates.ts`).
+- Dates: **Gregorian** for English and Korean; **Solar Hijri (Jalaali)** for Persian, with Persian digits and month names (`src/lib/i18n/dates.ts`). The calendar/date format is locked to the language chosen during first-launch onboarding (`mah.profile.v1`), even if the UI language is changed later.
 - Amounts follow the active locale's number formatting.
 - Strings live in `src/lib/i18n/translations/{en,fa,ko}.ts`; `useI18n()` provides `t()`, `formatDate()`, `formatCents()`.
 
@@ -17,7 +25,7 @@ The UI supports three languages (selectable in **Settings → Language**): **Eng
 - **Bottom navigation** (fixed): **Settings**, a central **Features** button (active by default on launch), and **Personal Profile**.
 - **Features**: grid of available features; **Installments** is the first implemented feature. More features appear here over time.
 - **Settings**: language selection, appearance mode (Auto/Light/Dark), and the 16 color themes (plus a reserved area for future preferences).
-- **Personal Profile**: placeholder for upcoming profile management (data stays on-device for now).
+- **Personal Profile**: view/edit username, password, and optional profile photo (stored on-device).
 
 ## Feature 1 — Installments
 
@@ -38,14 +46,16 @@ The UI supports three languages (selectable in **Settings → Language**): **Eng
 │   ├── theme.css              # Liquid-glass design system (from Informational-Map)
 │   ├── assets/fonts/          # IBM Plex Sans Arabic (Regular/Medium/SemiBold/Bold)
 │   ├── components/
+│   │   ├── OnboardingPage.tsx # First-launch language + account setup
 │   │   ├── BottomNav.tsx      # Fixed bottom navigation
 │   │   ├── FeaturesPage.tsx   # Feature grid (entry point)
 │   │   ├── SettingsPage.tsx   # Language + appearance settings
-│   │   ├── ProfilePage.tsx    # Personal profile (placeholder)
+│   │   ├── ProfilePage.tsx    # Personal profile (view/edit)
 │   │   ├── Sheet.tsx          # Reusable glass bottom sheet
 │   │   ├── AddInstallmentSheet.tsx
 │   │   └── InstallmentsPage.tsx
 │   └── lib/
+│       ├── profile.ts         # Onboarding/profile state (localStorage)
 │       ├── i18n/              # Locales, translations (en/fa/ko), date/calendar formatting
 │       ├── theme/             # Palettes, theme mode, persistence (localStorage)
 │       ├── db/                # LocalStore interface, Tauri/browser implementations, types

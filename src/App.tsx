@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AddInstallmentSheet } from "./components/AddInstallmentSheet";
 import { BottomNav, type NavTab } from "./components/BottomNav";
 import { FeaturesPage } from "./components/FeaturesPage";
 import { InstallmentsPage } from "./components/InstallmentsPage";
+import { OnboardingPage } from "./components/OnboardingPage";
 import { ProfilePage } from "./components/ProfilePage";
 import { SettingsPage } from "./components/SettingsPage";
 import {
@@ -11,11 +12,13 @@ import {
   type InstallmentPlan,
 } from "./lib/db";
 import { useI18n } from "./lib/i18n";
+import { getProfileState, subscribeProfile } from "./lib/profile";
 
 type Feature = "installments" | null;
 
 function App() {
   const { t } = useI18n();
+  const profile = useSyncExternalStore(subscribeProfile, getProfileState);
   const [tab, setTab] = useState<NavTab>("features");
   const [feature, setFeature] = useState<Feature>(null);
   const [plans, setPlans] = useState<InstallmentPlan[]>([]);
@@ -75,6 +78,10 @@ function App() {
   function openInstallments() {
     setTab("features");
     setFeature("installments");
+  }
+
+  if (!profile.onboardingComplete) {
+    return <OnboardingPage />;
   }
 
   let content: ReactNode;
