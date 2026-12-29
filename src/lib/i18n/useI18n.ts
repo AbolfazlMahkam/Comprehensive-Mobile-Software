@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { getDateLocale, subscribeProfile } from "../profile";
 import { getLocale, subscribeLocale, t } from "./i18n";
-import { formatCents, formatDate, formatNumber } from "./dates";
+import { formatCents, formatDate, formatNumber, getCurrencyLabel } from "./dates";
 import { getLocaleMeta } from "./types";
 import type { TranslationKey } from "./translations";
 
@@ -20,10 +20,11 @@ export function useI18n() {
     dateLocale,
     dir: meta.dir,
     calendar: dateMeta.calendar,
+    currency: getCurrencyLabel(dateLocale),
     t: (key: TranslationKey, params?: Record<string, string | number>) =>
       t(key, params),
     formatDate: (isoDate: string) => formatDate(isoDate, dateLocale),
-    formatCents: (cents: number) => formatCents(cents, locale),
+    formatCents: (cents: number) => formatCents(cents, dateLocale),
     formatNumber: (value: number) => formatNumber(value, locale),
   };
 }

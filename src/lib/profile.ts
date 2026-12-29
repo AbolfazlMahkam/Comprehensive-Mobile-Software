@@ -113,3 +113,11 @@ export function updateProfile(patch: Partial<UserProfile>): void {
   persist();
   emit();
 }
+
+export function resetOnboarding(): void {
+  state = DEFAULT_STATE;
+  try {
+    localStorage.removeItem(PROFILE_KEY);
+  } catch {}
+  emit();
+}

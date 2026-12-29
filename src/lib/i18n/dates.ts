@@ -182,15 +182,29 @@ export function formatDate(isoDate: string, locale: Locale): string {
   return formatter.format(new Date(`${isoDate}T00:00:00Z`));
 }
 
-/** Formats integer cents using the locale's decimal separators and digits. */
+const CURRENCY: Record<Locale, { code: string; symbol: string; decimals: number; suffix: boolean }> = {
+  en: { code: "USD", symbol: "$", decimals: 2, suffix: false },
+  fa: { code: "IRT", symbol: "تومان", decimals: 0, suffix: true },
+  ko: { code: "KRW", symbol: "₩", decimals: 0, suffix: false },
+};
+
+/** Formats integer cents as a locale/currency-aware money string. */
 export function formatCents(cents: number, locale: Locale): string {
+  const currency = CURRENCY[locale];
   let formatter = numberFormatters.get(locale);
   if (!formatter) {
     formatter = new Intl.NumberFormat(INTL_LOCALE[locale], {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: currency.decimals,
+      maximumFractionDigits: currency.decimals,
     });
     numberFormatters.set(locale, formatter);
   }
-  return formatter.format(cents / 100);
+  const amount = formatter.format(cents / 100);
+  if (currency.suffix) return `${amount} ${currency.symbol}`;
+  return `${currency.symbol}${amount}`;
+}
+
+/** Returns the currency label for the locale (e.g. تومان, $, ₩). */
+export function getCurrencyLabel(locale: Locale): string {
+  return CURRENCY[locale].symbol;
 }

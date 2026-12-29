@@ -112,6 +112,10 @@ export const en = {
   "settings.more": "More settings",
   "settings.more.note":
     "Additional preferences will appear here as new features are added.",
+  "settings.resetSetup": "Redo first-launch setup",
+  "settings.resetSetup.note":
+    "Clears your local profile and reopens the first-launch setup so you can choose language, date format, and account again.",
+  "settings.resetSetup.confirm": "Redo setup now?",
 
   "profile.title": "Personal Profile",
   "profile.subtitle": "Your account and personal details.",

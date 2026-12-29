@@ -22,7 +22,8 @@ export function AddInstallmentSheet({
   onClose,
   onCreate,
 }: AddInstallmentSheetProps) {
-  const { t, formatDate, formatCents, formatNumber } = useI18n();
+  const { t, formatDate, formatCents, formatNumber, currency, dateLocale } = useI18n();
+  const amountPlaceholder = dateLocale === "fa" ? "۰" : "0.00";
   const [title, setTitle] = useState("");
   const [totalDebt, setTotalDebt] = useState("");
   const [countText, setCountText] = useState("1");
@@ -136,13 +137,13 @@ export function AddInstallmentSheet({
         </div>
 
         <div className="field">
-          <label htmlFor="installment-total">{t("add.field.total")}</label>
+          <label htmlFor="installment-total">{t("add.field.total")} ({currency})</label>
           <input
             id="installment-total"
             className="text-input"
             type="text"
             inputMode="decimal"
-            placeholder="0.00"
+            placeholder={amountPlaceholder}
             value={totalDebt}
             onChange={(event) => setTotalDebt(event.target.value)}
           />
@@ -163,7 +164,7 @@ export function AddInstallmentSheet({
 
         <div className="field">
           <div className="field-head">
-            <label htmlFor="installment-amount">{t("add.field.amount")}</label>
+            <label htmlFor="installment-amount">{t("add.field.amount")} ({currency})</label>
             {amountTouched && (
               <button
                 type="button"
@@ -186,7 +187,7 @@ export function AddInstallmentSheet({
             className="text-input"
             type="text"
             inputMode="decimal"
-            placeholder="0.00"
+            placeholder={amountPlaceholder}
             value={amount}
             onChange={(event) => {
               setAmountTouched(true);

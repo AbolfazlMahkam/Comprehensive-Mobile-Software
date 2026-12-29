@@ -1,5 +1,6 @@
-import { useSyncExternalStore, type CSSProperties } from "react";
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { useI18n, LOCALES, setLocale, type Locale, getLocaleMeta } from "../lib/i18n";
+import { resetOnboarding } from "../lib/profile";
 import {
   DEFAULT_PALETTE_ID,
   THEME_PALETTES,
@@ -84,6 +85,7 @@ export function SettingsPage() {
   const mode = useSyncExternalStore(subscribeTheme, getThemeMode);
   const paletteId = useSyncExternalStore(subscribeTheme, getThemePaletteId);
   const dateLocaleMeta = getLocaleMeta(dateLocale);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   return (
     <section className="app-section">
@@ -173,6 +175,24 @@ export function SettingsPage() {
       <section className="settings-group">
         <div className="section-label">{t("settings.more")}</div>
         <p className="form-note">{t("settings.more.note")}</p>
+        <div className="detail-card setting-note-card">
+          <div className="label">{t("settings.resetSetup")}</div>
+          <p className="form-note">{t("settings.resetSetup.note")}</p>
+          {confirmReset ? (
+            <div className="row">
+              <button type="button" className="btn danger block" onClick={() => resetOnboarding()}>
+                {t("action.confirm")}
+              </button>
+              <button type="button" className="btn block" onClick={() => setConfirmReset(false)}>
+                {t("action.cancel")}
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="btn" onClick={() => setConfirmReset(true)}>
+              {t("settings.resetSetup")}
+            </button>
+          )}
+        </div>
       </section>
     </section>
   );

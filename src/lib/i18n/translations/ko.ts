@@ -113,6 +113,10 @@ export const ko: Record<TranslationKey, string> = {
     "색상 테마는 전체 인터페이스에 적용됩니다. 테마 선택 시 다크 모드로 전환되며, 자동/라이트는 위의 테마 모드에서 선택하세요.",
   "settings.more": "추가 설정",
   "settings.more.note": "새 기능이 추가되면 더 많은 설정이 이곳에 표시됩니다.",
+  "settings.resetSetup": "첫 실행 설정 다시 하기",
+  "settings.resetSetup.note":
+    "로컬 프로필을 지우고 첫 실행 설정을 다시 열어 언어, 날짜 형식, 계정을 다시 선택할 수 있습니다.",
+  "settings.resetSetup.confirm": "지금 다시 설정할까요?",
 
   "profile.title": "내 프로필",
   "profile.subtitle": "계정 및 개인 정보.",

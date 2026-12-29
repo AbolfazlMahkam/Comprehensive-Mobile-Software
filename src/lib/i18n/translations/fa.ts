@@ -114,6 +114,10 @@ export const fa: Record<TranslationKey, string> = {
   "settings.more": "ترجیحات بیشتر",
   "settings.more.note":
     "با اضافه شدن ویژگی‌های جدید، گزینه‌های بیشتر در اینجا ظاهر می‌شوند.",
+  "settings.resetSetup": "انجام دوباره راه‌اندازی اولیه",
+  "settings.resetSetup.note":
+    "پروفایل محلی شما را پاک می‌کند و راه‌اندازی اولیه را دوباره باز می‌کند تا بتوانید زبان، قالب تاریخ و حساب را دوباره انتخاب کنید.",
+  "settings.resetSetup.confirm": "راه‌اندازی دوباره انجام شود؟",
 
   "profile.title": "پروفایل شخصی",
   "profile.subtitle": "حساب و جزئیات شخصی شما.",
