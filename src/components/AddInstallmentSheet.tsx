@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { CreateInstallmentInput } from "../lib/db";
-import { useI18n } from "../lib/i18n";
+import { useI18n, solarHijriInputToIso, toSolarHijri, toSolarHijriInputValue } from "../lib/i18n";
 import {
   buildSchedulePreview,
   isValidDate,
@@ -23,24 +23,28 @@ export function AddInstallmentSheet({
   onCreate,
 }: AddInstallmentSheetProps) {
   const { t, formatDate, formatCents, formatNumber, currency, dateLocale } = useI18n();
-  const amountPlaceholder = dateLocale === "fa" ? "۰" : "0.00";
+  const isJalali = dateLocale === "fa";
+  const amountPlaceholder = isJalali ? "۰" : "0.00";
   const [title, setTitle] = useState("");
   const [totalDebt, setTotalDebt] = useState("");
   const [countText, setCountText] = useState("1");
   const [amount, setAmount] = useState("");
   const [amountTouched, setAmountTouched] = useState(false);
   const [firstDueDate, setFirstDueDate] = useState(todayIsoDate);
+  const [jalaliDateText, setJalaliDateText] = useState(() => toSolarHijriInputValue(todayIsoDate()));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    const today = todayIsoDate();
     setTitle("");
     setTotalDebt("");
     setCountText("1");
     setAmount("");
     setAmountTouched(false);
-    setFirstDueDate(todayIsoDate());
+    setFirstDueDate(today);
+    setJalaliDateText(toSolarHijriInputValue(today));
     setError(null);
     setSaving(false);
   }, [open]);
@@ -97,7 +101,8 @@ export function AddInstallmentSheet({
       setError(t("add.error.tooLarge"));
       return;
     }
-    if (!isValidDate(firstDueDate)) {
+    const resolvedDate = isJalali ? solarHijriInputToIso(jalaliDateText) : firstDueDate;
+    if (!resolvedDate || !isValidDate(resolvedDate)) {
       setError(t("add.error.date"));
       return;
     }
@@ -109,7 +114,7 @@ export function AddInstallmentSheet({
         total_debt_cents: totalCents,
         count,
         installment_amount_cents: count === 1 ? totalCents : amountCents,
-        first_due_date: firstDueDate,
+        first_due_date: resolvedDate,
       });
       onClose();
     } catch (cause) {
@@ -198,13 +203,31 @@ export function AddInstallmentSheet({
 
         <div className="field">
           <label htmlFor="installment-date">{t("add.field.date")}</label>
-          <input
-            id="installment-date"
-            className="text-input"
-            type="date"
-            value={firstDueDate}
-            onChange={(event) => setFirstDueDate(event.target.value)}
-          />
+          {isJalali ? (
+            <input
+              id="installment-date"
+              className="text-input"
+              type="text"
+              inputMode="numeric"
+              placeholder="۱۴۰۵-۰۱-۰۱"
+              value={jalaliDateText}
+              onChange={(event) => {
+                const next = event.target.value;
+                setJalaliDateText(next);
+                const iso = solarHijriInputToIso(next);
+                if (iso) setFirstDueDate(iso);
+              }}
+              dir="ltr"
+            />
+          ) : (
+            <input
+              id="installment-date"
+              className="text-input"
+              type="date"
+              value={firstDueDate}
+              onChange={(event) => setFirstDueDate(event.target.value)}
+            />
+          )}
         </div>
 
         {preview.length > 0 && (
@@ -235,7 +258,11 @@ export function AddInstallmentSheet({
             </ul>
             <p className="form-note">
               {t("add.preview.note", {
-                day: formatNumber(Number(firstDueDate.slice(8, 10))),
+                day: formatNumber(
+                  isJalali
+                    ? (toSolarHijri(firstDueDate)?.day ?? Number(firstDueDate.slice(8, 10)))
+                    : Number(firstDueDate.slice(8, 10)),
+                ),
               })}
               {hasRemainder && lastAmount !== null
                 ? ` · ${t("add.preview.remainder", { amount: formatCents(lastAmount) })}`

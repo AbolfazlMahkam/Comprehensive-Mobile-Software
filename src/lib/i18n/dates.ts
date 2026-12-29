@@ -139,8 +139,60 @@ export function toSolarHijri(isoDate: string): SolarHijriDate | null {
   }
 }
 
+/** Converts a Solar Hijri (Jalaali) date to Gregorian YYYY-MM-DD. */
+export function fromSolarHijri(jy: number, jm: number, jd: number): string | null {
+  try {
+    if (!Number.isFinite(jy) || !Number.isFinite(jm) || !Number.isFinite(jd)) return null;
+    if (jm < 1 || jm > 12 || jd < 1 || jd > 31) return null;
+    const { gy, march } = jalCalCore(jy);
+    const jdn = gregorianToJdn(gy, 3, march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+    const g = jdnToGregorian(jdn);
+    const iso = `${String(g.gy).padStart(4, "0")}-${String(g.gm).padStart(2, "0")}-${String(g.gd).padStart(2, "0")}`;
+    // Round-trip guard
+    const back = toSolarHijri(iso);
+    if (!back || back.year !== jy || back.month !== jm || back.day !== jd) return null;
+    return iso;
+  } catch {
+    return null;
+  }
+}
+
 function toPersianDigits(value: string): string {
   return value.replace(/\d/g, (digit) => PERSIAN_DIGITS[Number(digit)]);
+}
+
+function fromPersianDigits(value: string): string {
+  return value
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+}
+
+/** Parses a user-entered Solar Hijri date (YYYY-MM-DD or YYYY/MM/DD, Persian or Latin digits). */
+export function parseSolarHijriInput(value: string): SolarHijriDate | null {
+  const normalized = fromPersianDigits(value.trim()).replace(/\//g, "-");
+  const m = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) return null;
+  const jy = Number(m[1]);
+  const jm = Number(m[2]);
+  const jd = Number(m[3]);
+  const iso = fromSolarHijri(jy, jm, jd);
+  if (!iso) return null;
+  return { year: jy, month: jm, day: jd };
+}
+
+/** Formats a Gregorian ISO date as a Solar Hijri input value (YYYY-MM-DD). */
+export function toSolarHijriInputValue(isoDate: string): string {
+  const j = toSolarHijri(isoDate);
+  if (!j) return "";
+  return `${String(j.year).padStart(4, "0")}-${String(j.month).padStart(2, "0")}-${String(j.day).padStart(2, "0")}`;
+}
+
+/** Converts a Solar Hijri input string to Gregorian ISO, or null. */
+export function solarHijriInputToIso(value: string): string | null {
+  const normalized = fromPersianDigits(value.trim()).replace(/\//g, "-");
+  const m = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) return null;
+  return fromSolarHijri(Number(m[1]), Number(m[2]), Number(m[3]));
 }
 
 const gregorianFormatters = new Map<Locale, Intl.DateTimeFormat>();

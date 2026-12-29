@@ -1,4 +1,14 @@
-export { formatCents, formatDate, formatNumber, toSolarHijri } from "./dates";
+export {
+  formatCents,
+  formatDate,
+  formatNumber,
+  fromSolarHijri,
+  getCurrencyLabel,
+  parseSolarHijriInput,
+  solarHijriInputToIso,
+  toSolarHijri,
+  toSolarHijriInputValue,
+} from "./dates";
 export type { SolarHijriDate } from "./dates";
 export { getLocale, initI18n, setLocale, subscribeLocale, t } from "./i18n";
 export { useI18n } from "./useI18n";
