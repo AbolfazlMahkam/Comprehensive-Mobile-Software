@@ -4,15 +4,27 @@ Offline-first Android app built with **Tauri 2**, **React + TypeScript + Vite**,
 
 The app works fully offline. All writes go to SQLite and are recorded in a `sync_outbox` table; the remote synchronization seam is defined but intentionally not implemented yet.
 
+## Localization
+
+The UI supports three languages (selectable in **Settings → Language**): **English**, **Persian (فارسی)**, and **Korean (한국어)**. Locale is persisted in `localStorage` (`mah.locale.v1`), the document `lang`/`dir` are updated at runtime (Persian renders RTL), and the initial locale is detected from the device language.
+
+- Dates: **Gregorian** for English and Korean; **Solar Hijri (Jalaali)** for Persian, with Persian digits and month names (`src/lib/i18n/dates.ts`).
+- Amounts follow the active locale's number formatting.
+- Strings live in `src/lib/i18n/translations/{en,fa,ko}.ts`; `useI18n()` provides `t()`, `formatDate()`, `formatCents()`.
+
+## Navigation & pages
+
+- **Bottom navigation** (fixed): **Settings**, a central **Features** button (active by default on launch), and **Personal Profile**.
+- **Features**: grid of available features; **Installments** is the first implemented feature. More features appear here over time.
+- **Settings**: language selection, appearance mode (Auto/Light/Dark), and the 16 color themes (plus a reserved area for future preferences).
+- **Personal Profile**: placeholder for upcoming profile management (data stays on-device for now).
+
 ## Feature 1 — Installments
 
-**Installments** tab:
 - Tap **Add** to open the liquid-glass **Add Installment** bottom sheet.
 - Enter the **title**, **total debt amount**, **number of installments**, **amount per individual installment**, and **first installment due date**. The per-installment amount auto-fills from the total and count, and can be edited (tap **Auto-fill** to restore). A schedule preview shows the first, last, and omitted count of entries before saving.
 - Monthly schedule: the first due date plus the same day of each following month (e.g. the 8th of each month; short months clamp to their last day, e.g. the 31st → Feb 28/29). If the entered installment amount does not divide the total evenly, the final installment absorbs the remainder so the schedule sums exactly to the total debt. Amounts are stored as integer cents (`i64`) on both sides to avoid floating-point drift.
 - Each plan card shows a summary box with **total outstanding debt**, **next upcoming installment date**, and **per-installment amount**, plus a progress indicator. By default only the **next upcoming installment** is listed; tap **Show all installments (N)** to slide down the full schedule, and **Hide installments** to collapse it again. Every unpaid installment row has a **Mark as Paid** button: paying it records `paid_at` and reduces the plan's outstanding debt by that installment's amount. Paid rows show a check mark; plans can also be deleted with confirmation.
-
-**Appearance** tab keeps the Informational-Map theme mode and all 16 color themes.
 
 ## Project layout
 
@@ -21,18 +33,23 @@ The app works fully offline. All writes go to SQLite and are recorded in a `sync
 ├── package.json
 ├── vite.config.ts            # React + Tailwind v4 plugin, Tauri dev server settings
 ├── src/
-│   ├── App.tsx                # Installments / Appearance tabs, local store wiring
+│   ├── App.tsx                # Bottom-nav routing (Features/Settings/Profile) + store wiring
 │   ├── index.css              # Tailwind v4 + design-token bindings + feature styles
 │   ├── theme.css              # Liquid-glass design system (from Informational-Map)
 │   ├── assets/fonts/          # IBM Plex Sans Arabic (Regular/Medium/SemiBold/Bold)
 │   ├── components/
+│   │   ├── BottomNav.tsx      # Fixed bottom navigation
+│   │   ├── FeaturesPage.tsx   # Feature grid (entry point)
+│   │   ├── SettingsPage.tsx   # Language + appearance settings
+│   │   ├── ProfilePage.tsx    # Personal profile (placeholder)
 │   │   ├── Sheet.tsx          # Reusable glass bottom sheet
 │   │   ├── AddInstallmentSheet.tsx
 │   │   └── InstallmentsPage.tsx
 │   └── lib/
+│       ├── i18n/              # Locales, translations (en/fa/ko), date/calendar formatting
 │       ├── theme/             # Palettes, theme mode, persistence (localStorage)
-│       ├── db/                # LocalStore interface, Tauri implementation, types
-│       ├── installments/      # Cents/date helpers and schedule preview
+│       ├── db/                # LocalStore interface, Tauri/browser implementations, types
+│       ├── installments/      # Amount/date helpers and schedule preview
 │       └── sync/              # RemoteApiClient contract + disabled syncConfig
 └── src-tauri/
     ├── Cargo.toml             # Tauri 2, rusqlite (bundled), serde, chrono, uuid

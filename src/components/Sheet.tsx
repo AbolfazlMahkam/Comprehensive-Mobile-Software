@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { useI18n } from "../lib/i18n";
 
 interface SheetProps {
   open: boolean;
@@ -8,6 +9,7 @@ interface SheetProps {
 }
 
 export function Sheet({ open, title, onClose, children }: SheetProps) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -35,7 +37,7 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
             <button
               type="button"
               className="icon-btn"
-              aria-label="Close"
+              aria-label={t("action.cancel")}
               onClick={onClose}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">

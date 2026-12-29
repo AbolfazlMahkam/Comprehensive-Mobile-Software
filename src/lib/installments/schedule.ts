@@ -3,15 +3,6 @@
  * (minor units) throughout the app; the Rust layer stores the same integers.
  */
 
-const numberFormat = new Intl.NumberFormat(undefined, {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-export function formatCents(cents: number): string {
-  return numberFormat.format(cents / 100);
-}
-
 /** Parses a decimal string (`.` or `,` separator) into integer cents. */
 export function parseAmountToCents(value: string): number | null {
   const normalized = value.trim().replace(",", ".");
@@ -81,28 +72,6 @@ export function addMonthsClamped(isoDate: string, months: number): string | null
 export function todayIsoDate(): string {
   const now = new Date();
   return `${String(now.getFullYear()).padStart(4, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
-
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-/** Formats YYYY-MM-DD without timezone conversion. */
-export function formatDisplayDate(isoDate: string): string {
-  if (!isValidDate(isoDate)) return isoDate;
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
 export interface SchedulePreviewItem {

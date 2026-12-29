@@ -1,167 +1,23 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-} from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AddInstallmentSheet } from "./components/AddInstallmentSheet";
+import { BottomNav, type NavTab } from "./components/BottomNav";
+import { FeaturesPage } from "./components/FeaturesPage";
 import { InstallmentsPage } from "./components/InstallmentsPage";
+import { ProfilePage } from "./components/ProfilePage";
+import { SettingsPage } from "./components/SettingsPage";
 import {
   localStore,
   type CreateInstallmentInput,
   type InstallmentPlan,
 } from "./lib/db";
-import {
-  DEFAULT_PALETTE_ID,
-  THEME_PALETTES,
-  getThemeMode,
-  getThemePaletteId,
-  setThemeMode,
-  setThemePalette,
-  subscribeTheme,
-  type ThemeMode,
-  type ThemePalette,
-} from "./lib/theme";
+import { useI18n } from "./lib/i18n";
 
-type Tab = "installments" | "appearance";
-
-const APPEARANCE_MODES: { mode: ThemeMode; label: string }[] = [
-  { mode: "auto", label: "Auto" },
-  { mode: "light", label: "Light" },
-  { mode: "dark", label: "Dark" },
-];
-
-function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m5 13 4 4L19 7" />
-    </svg>
-  );
-}
-
-function ThemeOption({
-  palette,
-  selected,
-  onSelect,
-}: {
-  palette: ThemePalette;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const swatches = [
-    palette.colors.background,
-    palette.colors.surface,
-    palette.colors.secondary,
-    palette.colors.primary,
-    palette.colors.foreground,
-  ];
-
-  return (
-    <button
-      type="button"
-      className="theme-option"
-      aria-pressed={selected}
-      data-palette={palette.id}
-      onClick={onSelect}
-    >
-      <span className="theme-preview" aria-hidden="true">
-        {swatches.map((color, index) => (
-          <span
-            key={index}
-            className="theme-swatch"
-            style={{ "--sw": color } as CSSProperties}
-          />
-        ))}
-      </span>
-      <span className="theme-text">
-        <span className="theme-name-row">
-          <span className="theme-name">{palette.name}</span>
-          {palette.id === DEFAULT_PALETTE_ID && (
-            <span className="theme-default">Default</span>
-          )}
-        </span>
-        <span className="theme-sub">{palette.colors.primary.toUpperCase()}</span>
-      </span>
-      <span className="theme-check">{selected && <CheckIcon />}</span>
-    </button>
-  );
-}
-
-function AppearancePage({
-  mode,
-  paletteId,
-  onModeChange,
-  onPaletteChange,
-}: {
-  mode: ThemeMode;
-  paletteId: string;
-  onModeChange: (value: ThemeMode) => void;
-  onPaletteChange: (id: string) => void;
-}) {
-  return (
-    <section className="app-section">
-      <header className="page-head">
-        <div>
-          <h1>Appearance</h1>
-          <p>Choose how the glass surfaces look.</p>
-        </div>
-      </header>
-
-      <section className="settings-group">
-        <div className="section-label">Theme mode</div>
-        <div className="menu-list">
-          <div className="menu-row">
-            <span className="label">Appearance</span>
-            <div className="segmented" role="group" aria-label="Theme mode">
-              {APPEARANCE_MODES.map((item) => (
-                <button
-                  key={item.mode}
-                  type="button"
-                  aria-pressed={mode === item.mode}
-                  onClick={() => onModeChange(item.mode)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="settings-group">
-        <div className="section-label">Color themes</div>
-        <div className="theme-list">
-          {THEME_PALETTES.map((palette) => (
-            <ThemeOption
-              key={palette.id}
-              palette={palette}
-              selected={palette.id === paletteId}
-              onSelect={() => onPaletteChange(palette.id)}
-            />
-          ))}
-        </div>
-        <p className="form-note">
-          Color themes apply across the whole interface. Selecting a theme keeps
-          dark mode active; use Appearance above for Auto or Light.
-        </p>
-      </section>
-    </section>
-  );
-}
+type Feature = "installments" | null;
 
 function App() {
-  const mode = useSyncExternalStore(subscribeTheme, getThemeMode);
-  const paletteId = useSyncExternalStore(subscribeTheme, getThemePaletteId);
-  const [tab, setTab] = useState<Tab>("installments");
+  const { t } = useI18n();
+  const [tab, setTab] = useState<NavTab>("features");
+  const [feature, setFeature] = useState<Feature>(null);
   const [plans, setPlans] = useState<InstallmentPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -211,59 +67,59 @@ function App() {
     setPlans((current) => current.filter((plan) => plan.id !== planId));
   }
 
+  function handleNavSelect(next: NavTab) {
+    setTab(next);
+    setFeature(null);
+  }
+
+  function openInstallments() {
+    setTab("features");
+    setFeature("installments");
+  }
+
+  let content: ReactNode;
+  if (tab === "settings") {
+    content = <SettingsPage />;
+  } else if (tab === "profile") {
+    content = <ProfilePage />;
+  } else if (feature === "installments") {
+    content = (
+      <InstallmentsPage
+        plans={plans}
+        loading={loading}
+        error={error}
+        onAdd={() => setSheetOpen(true)}
+        onMarkPaid={handleMarkPaid}
+        onDelete={handleDelete}
+        onBack={() => setFeature(null)}
+      />
+    );
+  } else {
+    content = <FeaturesPage onOpenInstallments={openInstallments} />;
+  }
+
   return (
-    <main className="app-shell">
-      <div className="app-status">
-        <span className={`status-dot${online ? "" : " offline"}`} />
-        <span className="status-text">mah</span>
-        <span className="status-meta">
-          {online ? "Local-first" : "Offline · local-first"}
-        </span>
+    <div className="app-root">
+      <div className="app-shell">
+        <div className="app-status">
+          <span className={`status-dot${online ? "" : " offline"}`} />
+          <span className="status-text">{t("app.name")}</span>
+          <span className="status-meta">
+            {online ? t("app.status.local") : t("app.status.offline")}
+          </span>
+        </div>
+
+        <main className="app-main">{content}</main>
       </div>
 
-      <nav className="tabs" role="tablist" aria-label="Sections">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "installments"}
-          onClick={() => setTab("installments")}
-        >
-          Installments
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "appearance"}
-          onClick={() => setTab("appearance")}
-        >
-          Appearance
-        </button>
-      </nav>
-
-      {tab === "installments" ? (
-        <InstallmentsPage
-          plans={plans}
-          loading={loading}
-          error={error}
-          onAdd={() => setSheetOpen(true)}
-          onMarkPaid={handleMarkPaid}
-          onDelete={handleDelete}
-        />
-      ) : (
-        <AppearancePage
-          mode={mode}
-          paletteId={paletteId}
-          onModeChange={setThemeMode}
-          onPaletteChange={setThemePalette}
-        />
-      )}
+      <BottomNav active={tab} onSelect={handleNavSelect} />
 
       <AddInstallmentSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         onCreate={handleCreate}
       />
-    </main>
+    </div>
   );
 }
 

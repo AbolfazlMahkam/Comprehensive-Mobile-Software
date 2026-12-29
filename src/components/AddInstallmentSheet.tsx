@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { CreateInstallmentInput } from "../lib/db";
+import { useI18n } from "../lib/i18n";
 import {
   buildSchedulePreview,
-  formatCents,
-  formatDisplayDate,
   isValidDate,
   parseAmountToCents,
   parseCount,
@@ -23,6 +22,7 @@ export function AddInstallmentSheet({
   onClose,
   onCreate,
 }: AddInstallmentSheetProps) {
+  const { t, formatDate, formatCents, formatNumber } = useI18n();
   const [title, setTitle] = useState("");
   const [totalDebt, setTotalDebt] = useState("");
   const [countText, setCountText] = useState("1");
@@ -61,8 +61,7 @@ export function AddInstallmentSheet({
     [firstDueDate, count, amountCents, totalCents],
   );
 
-  const effectiveAmount =
-    count === 1 ? totalCents : amountCents;
+  const effectiveAmount = count === 1 ? totalCents : amountCents;
   const lastAmount =
     totalCents && count && effectiveAmount
       ? totalCents - effectiveAmount * (count - 1)
@@ -78,27 +77,27 @@ export function AddInstallmentSheet({
     setError(null);
 
     if (!title.trim()) {
-      setError("Enter an installment title.");
+      setError(t("add.error.title"));
       return;
     }
     if (totalCents === null) {
-      setError("Enter a valid total debt amount (up to 2 decimal places).");
+      setError(t("add.error.total"));
       return;
     }
     if (count === null) {
-      setError("Number of installments must be between 1 and 240.");
+      setError(t("add.error.count"));
       return;
     }
     if (amountCents === null) {
-      setError("Enter a valid amount for each installment.");
+      setError(t("add.error.amount"));
       return;
     }
     if (lastAmount === null || lastAmount <= 0) {
-      setError("Each installment amount is too large for the total debt.");
+      setError(t("add.error.tooLarge"));
       return;
     }
     if (!isValidDate(firstDueDate)) {
-      setError("Enter a valid date for the first installment.");
+      setError(t("add.error.date"));
       return;
     }
 
@@ -120,16 +119,16 @@ export function AddInstallmentSheet({
   }
 
   return (
-    <Sheet open={open} title="Add Installment" onClose={onClose}>
+    <Sheet open={open} title={t("add.title")} onClose={onClose}>
       <form className="form" onSubmit={handleSubmit}>
         <div className="field">
-          <label htmlFor="installment-title">Title</label>
+          <label htmlFor="installment-title">{t("add.field.title")}</label>
           <input
             id="installment-title"
             className="text-input"
             type="text"
             maxLength={120}
-            placeholder="e.g. Laptop, Car, Tuition"
+            placeholder={t("add.field.title.placeholder")}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             autoComplete="off"
@@ -137,7 +136,7 @@ export function AddInstallmentSheet({
         </div>
 
         <div className="field">
-          <label htmlFor="installment-total">Total debt amount</label>
+          <label htmlFor="installment-total">{t("add.field.total")}</label>
           <input
             id="installment-total"
             className="text-input"
@@ -150,7 +149,7 @@ export function AddInstallmentSheet({
         </div>
 
         <div className="field">
-          <label htmlFor="installment-count">Number of installments</label>
+          <label htmlFor="installment-count">{t("add.field.count")}</label>
           <input
             id="installment-count"
             className="text-input"
@@ -164,7 +163,7 @@ export function AddInstallmentSheet({
 
         <div className="field">
           <div className="field-head">
-            <label htmlFor="installment-amount">Amount per installment</label>
+            <label htmlFor="installment-amount">{t("add.field.amount")}</label>
             {amountTouched && (
               <button
                 type="button"
@@ -178,7 +177,7 @@ export function AddInstallmentSheet({
                   }
                 }}
               >
-                Auto-fill
+                {t("add.field.autoFill")}
               </button>
             )}
           </div>
@@ -197,7 +196,7 @@ export function AddInstallmentSheet({
         </div>
 
         <div className="field">
-          <label htmlFor="installment-date">First installment due date</label>
+          <label htmlFor="installment-date">{t("add.field.date")}</label>
           <input
             id="installment-date"
             className="text-input"
@@ -209,24 +208,24 @@ export function AddInstallmentSheet({
 
         {preview.length > 0 && (
           <div className="detail-card preview-card">
-            <div className="section-label">Schedule preview</div>
+            <div className="section-label">{t("add.preview.title")}</div>
             <ul className="preview-list">
               {preview.slice(0, 3).map((item) => (
                 <li key={item.sequence}>
-                  <span>#{item.sequence}</span>
-                  <span>{formatDisplayDate(item.due_date)}</span>
+                  <span>#{formatNumber(item.sequence)}</span>
+                  <span>{formatDate(item.due_date)}</span>
                   <span>{formatCents(item.amount_cents)}</span>
                 </li>
               ))}
               {preview.length > 4 && (
-                <li className="preview-more">… {preview.length - 4} more</li>
+                <li className="preview-more">
+                  {t("add.preview.more", { count: preview.length - 4 })}
+                </li>
               )}
               {preview.length > 3 && (
                 <li>
-                  <span>#{preview[preview.length - 1].sequence}</span>
-                  <span>
-                    {formatDisplayDate(preview[preview.length - 1].due_date)}
-                  </span>
+                  <span>#{formatNumber(preview[preview.length - 1].sequence)}</span>
+                  <span>{formatDate(preview[preview.length - 1].due_date)}</span>
                   <span>
                     {formatCents(preview[preview.length - 1].amount_cents)}
                   </span>
@@ -234,10 +233,11 @@ export function AddInstallmentSheet({
               )}
             </ul>
             <p className="form-note">
-              Subsequent installments are due on day{' '}
-              {Number(firstDueDate.slice(8, 10))} of each following month
+              {t("add.preview.note", {
+                day: formatNumber(Number(firstDueDate.slice(8, 10))),
+              })}
               {hasRemainder && lastAmount !== null
-                ? ` · last installment adjusted to ${formatCents(lastAmount)} to match the total debt`
+                ? ` · ${t("add.preview.remainder", { amount: formatCents(lastAmount) })}`
                 : ""}
               .
             </p>
@@ -253,14 +253,14 @@ export function AddInstallmentSheet({
             onClick={onClose}
             disabled={saving}
           >
-            Cancel
+            {t("action.cancel")}
           </button>
           <button
             type="submit"
             className="btn primary block"
             disabled={saving}
           >
-            {saving ? "Saving…" : "Save Installment"}
+            {saving ? t("action.saving") : t("add.save")}
           </button>
         </div>
       </form>
