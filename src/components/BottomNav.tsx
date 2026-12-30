@@ -1,3 +1,4 @@
+import type React from "react";
 import { useI18n } from "../lib/i18n";
 
 export type NavTab = "settings" | "features" | "profile";
@@ -37,41 +38,37 @@ function ProfileIcon() {
   );
 }
 
+const TABS: Array<{ id: NavTab; labelKey: "nav.settings" | "nav.features" | "nav.profile"; Icon: () => React.ReactElement }> = [
+  { id: "settings", labelKey: "nav.settings", Icon: SettingsIcon },
+  { id: "features", labelKey: "nav.features", Icon: FeaturesIcon },
+  { id: "profile", labelKey: "nav.profile", Icon: ProfileIcon },
+];
+
 export function BottomNav({ active, onSelect }: BottomNavProps) {
   const { t } = useI18n();
   return (
     <nav className="bottom-nav" aria-label={t("nav.aria")}>
-      <button
-        type="button"
-        className="bottom-nav-item"
-        aria-current={active === "settings" ? "page" : undefined}
-        onClick={() => onSelect("settings")}
-      >
-        <SettingsIcon />
-        <span>{t("nav.settings")}</span>
-      </button>
-
-      <button
-        type="button"
-        className="bottom-nav-center"
-        aria-current={active === "features" ? "page" : undefined}
-        onClick={() => onSelect("features")}
-      >
-        <span className="bottom-nav-center-icon">
-          <FeaturesIcon />
-        </span>
-        <span>{t("nav.features")}</span>
-      </button>
-
-      <button
-        type="button"
-        className="bottom-nav-item"
-        aria-current={active === "profile" ? "page" : undefined}
-        onClick={() => onSelect("profile")}
-      >
-        <ProfileIcon />
-        <span>{t("nav.profile")}</span>
-      </button>
+      {TABS.map(({ id, labelKey, Icon }) => {
+        const isActive = active === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            className={isActive ? "bottom-nav-center" : "bottom-nav-item"}
+            aria-current={isActive ? "page" : undefined}
+            onClick={() => onSelect(id)}
+          >
+            {isActive ? (
+              <span className="bottom-nav-center-icon">
+                <Icon />
+              </span>
+            ) : (
+              <Icon />
+            )}
+            <span>{t(labelKey)}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 }

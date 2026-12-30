@@ -559,7 +559,7 @@
   transform: translateX(-50%);
   z-index: 20;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   align-items: end;
   gap: var(--sp-2);
   width: min(calc(100% - 24px), 420px);
