@@ -195,6 +195,31 @@ export function solarHijriInputToIso(value: string): string | null {
   return fromSolarHijri(Number(m[1]), Number(m[2]), Number(m[3]));
 }
 
+export function daysInSolarHijriMonth(jy: number, jm: number): number {
+  if (jm >= 1 && jm <= 6) return 31;
+  if (jm >= 7 && jm <= 11) return 30;
+  if (jm === 12) return fromSolarHijri(jy, 12, 30) ? 30 : 29;
+  return 0;
+}
+
+/** Weekday of a Solar Hijri date, 0=Saturday ... 6=Friday (Iran week). */
+export function solarHijriWeekday(jy: number, jm: number, jd: number): number {
+  const iso = fromSolarHijri(jy, jm, jd);
+  if (!iso) return 0;
+  const d = new Date(`${iso}T00:00:00Z`);
+  // JS: 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat
+  // Iran: 0=Sat,1=Sun,2=Mon,3=Tue,4=Wed,5=Thu,6=Fri
+  return (d.getUTCDay() + 1) % 7;
+}
+
+export function formatSolarHijriMonthYear(jy: number, jm: number): string {
+  return `${PERSIAN_MONTHS[jm - 1]} ${toPersianDigits(String(jy))}`;
+}
+
+export function toPersianDigitsString(value: string | number): string {
+  return toPersianDigits(String(value));
+}
+
 const gregorianFormatters = new Map<Locale, Intl.DateTimeFormat>();
 const numberFormatters = new Map<Locale, Intl.NumberFormat>();
 const integerFormatters = new Map<Locale, Intl.NumberFormat>();

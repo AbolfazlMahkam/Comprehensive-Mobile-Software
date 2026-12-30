@@ -1,11 +1,15 @@
 export {
+  daysInSolarHijriMonth,
   formatCents,
   formatDate,
   formatNumber,
+  formatSolarHijriMonthYear,
   fromSolarHijri,
   getCurrencyLabel,
   parseSolarHijriInput,
   solarHijriInputToIso,
+  solarHijriWeekday,
+  toPersianDigitsString,
   toSolarHijri,
   toSolarHijriInputValue,
 } from "./dates";

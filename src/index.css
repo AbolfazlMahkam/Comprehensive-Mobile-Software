@@ -927,3 +927,61 @@
   font-size: var(--text-base);
   font-weight: 600;
 }
+
+/* Jalali date picker */
+.jalali-date-field { display: grid; gap: var(--sp-3); }
+.jalali-picker {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--well-bg-soft);
+  padding: var(--sp-3);
+  box-shadow: var(--rim);
+}
+.jalali-picker-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+.jalali-picker-title {
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--fg);
+}
+.jalali-nav { width: 34px; height: 34px; min-width: 34px; }
+.jalali-picker-weekdays,
+.jalali-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.jalali-weekday {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 6px 0;
+  font-weight: 600;
+}
+.jalali-day {
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 13px;
+  font-family: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.jalali-day:hover { background: var(--card-bg-hover); }
+.jalali-day.empty { cursor: default; }
+.jalali-day.today { border-color: var(--hairline-strong); color: var(--accent); font-weight: 700; }
+.jalali-day.selected {
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}

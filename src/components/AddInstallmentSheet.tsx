@@ -9,6 +9,7 @@ import {
   suggestInstallmentCents,
   todayIsoDate,
 } from "../lib/installments/schedule";
+import { JalaliDatePicker } from "./JalaliDatePicker";
 import { Sheet } from "./Sheet";
 
 interface AddInstallmentSheetProps {
@@ -204,21 +205,30 @@ export function AddInstallmentSheet({
         <div className="field">
           <label htmlFor="installment-date">{t("add.field.date")}</label>
           {isJalali ? (
-            <input
-              id="installment-date"
-              className="text-input"
-              type="text"
-              inputMode="numeric"
-              placeholder="۱۴۰۵-۰۱-۰۱"
-              value={jalaliDateText}
-              onChange={(event) => {
-                const next = event.target.value;
-                setJalaliDateText(next);
-                const iso = solarHijriInputToIso(next);
-                if (iso) setFirstDueDate(iso);
-              }}
-              dir="ltr"
-            />
+            <div className="jalali-date-field">
+              <input
+                id="installment-date"
+                className="text-input"
+                type="text"
+                inputMode="numeric"
+                placeholder="۱۴۰۵-۰۱-۰۱"
+                value={jalaliDateText}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setJalaliDateText(next);
+                  const iso = solarHijriInputToIso(next);
+                  if (iso) setFirstDueDate(iso);
+                }}
+                dir="ltr"
+              />
+              <JalaliDatePicker
+                value={firstDueDate}
+                onChange={(iso) => {
+                  setFirstDueDate(iso);
+                  setJalaliDateText(toSolarHijriInputValue(iso));
+                }}
+              />
+            </div>
           ) : (
             <input
               id="installment-date"
