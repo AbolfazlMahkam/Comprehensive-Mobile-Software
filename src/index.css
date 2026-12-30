@@ -547,7 +547,8 @@
 }
 
 [dir="rtl"] .back-btn svg,
-[dir="rtl"] .feature-card-chevron {
+[dir="rtl"] .feature-card-chevron,
+[dir="rtl"] .settings-chevron {
   transform: scaleX(-1);
 }
 
@@ -984,4 +985,30 @@
   color: var(--accent-fg);
   font-weight: 700;
   box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* Settings hub */
+.settings-hub { display: grid; gap: var(--sp-2); }
+.settings-hub-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  color: var(--fg);
+  text-align: start;
+  box-shadow: var(--rim);
+  transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) ease;
+}
+.settings-hub-row:active { transform: scale(0.99); background: var(--card-bg-hover); }
+.settings-hub-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.settings-hub-text .tile-sub { text-align: start; }
+.settings-chevron {
+  width: 20px; height: 20px; flex: 0 0 20px;
+  color: var(--muted);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
