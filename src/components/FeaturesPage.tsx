@@ -2,6 +2,7 @@ import { useI18n } from "../lib/i18n";
 
 interface FeaturesPageProps {
   onOpenInstallments: () => void;
+  onOpenDebts: () => void;
 }
 
 function InstallmentsIcon() {
@@ -10,6 +11,15 @@ function InstallmentsIcon() {
       <path d="M7 3v3M17 3v3M4.5 9.5h15" />
       <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
       <path d="M8 14h3M8 17h5" />
+    </svg>
+  );
+}
+
+function DebtIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3v18" />
+      <path d="M16 7.5c0-1.9-1.8-3.5-4-3.5s-4 1.6-4 3.5S9.8 11 12 11s4 1.6 4 3.5S14.2 18 12 18s-4-1.6-4-3.5" />
     </svg>
   );
 }
@@ -23,7 +33,7 @@ function SoonIcon() {
   );
 }
 
-export function FeaturesPage({ onOpenInstallments }: FeaturesPageProps) {
+export function FeaturesPage({ onOpenInstallments, onOpenDebts }: FeaturesPageProps) {
   const { t } = useI18n();
 
   return (
@@ -43,6 +53,19 @@ export function FeaturesPage({ onOpenInstallments }: FeaturesPageProps) {
           <span className="feature-card-body">
             <span className="tile-title">{t("features.installments.title")}</span>
             <span className="tile-sub">{t("features.installments.subtitle")}</span>
+          </span>
+          <svg className="feature-card-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </button>
+
+        <button type="button" className="feature-card" onClick={onOpenDebts}>
+          <span className="tile-icon feature-card-icon">
+            <DebtIcon />
+          </span>
+          <span className="feature-card-body">
+            <span className="tile-title">{t("features.debts.title")}</span>
+            <span className="tile-sub">{t("features.debts.subtitle")}</span>
           </span>
           <svg className="feature-card-chevron" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m9 6 6 6-6 6" />

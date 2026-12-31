@@ -32,3 +32,20 @@ export interface CreateInstallmentInput {
   installment_amount_cents: number;
   first_due_date: string;
 }
+
+/** Mirrors the `debts` table in SQLite. */
+export interface Debt {
+  id: string;
+  creditor: string;
+  amount_cents: number;
+  due_date: string;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateDebtInput {
+  creditor: string;
+  amount_cents: number;
+  due_date: string;
+}

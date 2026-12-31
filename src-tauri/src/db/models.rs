@@ -35,3 +35,21 @@ pub struct CreateInstallmentInput {
     pub installment_amount_cents: i64,
     pub first_due_date: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Debt {
+    pub id: String,
+    pub creditor: String,
+    pub amount_cents: i64,
+    pub due_date: String,
+    pub paid_at: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CreateDebtInput {
+    pub creditor: String,
+    pub amount_cents: i64,
+    pub due_date: String,
+}

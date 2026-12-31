@@ -9,10 +9,11 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
 
 use error::DbError;
-use models::{CreateInstallmentInput, InstallmentEntry, InstallmentPlan};
+use models::{CreateDebtInput, CreateInstallmentInput, Debt, InstallmentEntry, InstallmentPlan};
 
 const MIGRATIONS: &[(&str, &str)] = &[
     ("0001_installments", include_str!("migrations/0001_installments.sql")),
+    ("0002_debts", include_str!("migrations/0002_debts.sql")),
 ];
 
 const PLAN_COLUMNS: &str =
@@ -388,6 +389,116 @@ impl LocalDatabase {
                 serde_json::json!({}),
                 &now,
             )?;
+        }
+        tx.commit()?;
+        Ok(changed > 0)
+    }
+}
+
+fn debt_from_row(row: &Row<'_>) -> rusqlite::Result<Debt> {
+    Ok(Debt {
+        id: row.get(0)?,
+        creditor: row.get(1)?,
+        amount_cents: row.get(2)?,
+        due_date: row.get(3)?,
+        paid_at: row.get(4)?,
+        created_at: row.get(5)?,
+        updated_at: row.get(6)?,
+    })
+}
+
+const DEBT_COLUMNS: &str = "id, creditor, amount_cents, due_date, paid_at, created_at, updated_at";
+
+impl LocalDatabase {
+    pub fn list_debts(&self) -> Result<Vec<Debt>, DbError> {
+        let conn = self.conn.lock().expect("database mutex poisoned");
+        let sql = format!("SELECT {DEBT_COLUMNS} FROM debts ORDER BY due_date ASC, created_at DESC");
+        let mut stmt = conn.prepare(sql.as_str())?;
+        let rows = stmt.query_map([], debt_from_row)?;
+        let mut debts = Vec::new();
+        for row in rows {
+            debts.push(row?);
+        }
+        Ok(debts)
+    }
+
+    pub fn create_debt(&self, input: CreateDebtInput) -> Result<Debt, DbError> {
+        let creditor = input.creditor.trim().to_owned();
+        if creditor.is_empty() || creditor.len() > 120 {
+            return Err(DbError::Validation(
+                "Creditor must be between 1 and 120 characters".into(),
+            ));
+        }
+        if input.amount_cents <= 0 {
+            return Err(DbError::Validation("Debt amount must be greater than zero".into()));
+        }
+        parse_date(&input.due_date)?;
+
+        let mut conn = self.conn.lock().expect("database mutex poisoned");
+        let tx = conn.transaction()?;
+        let now = now_rfc3339();
+        let id = Uuid::new_v4().to_string();
+        tx.execute(
+            "INSERT INTO debts (id, creditor, amount_cents, due_date, paid_at, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, NULL, ?5, ?5)",
+            params![id, creditor, input.amount_cents, input.due_date, now],
+        )?;
+        insert_outbox(
+            &tx,
+            "debt",
+            &id,
+            "create",
+            serde_json::json!({
+                "creditor": creditor,
+                "amount_cents": input.amount_cents,
+                "due_date": input.due_date,
+            }),
+            &now,
+        )?;
+        tx.commit()?;
+
+        let sql = format!("SELECT {DEBT_COLUMNS} FROM debts WHERE id = ?1");
+        Ok(conn.query_row(sql.as_str(), params![id], debt_from_row)?)
+    }
+
+    pub fn mark_debt_paid(&self, debt_id: &str) -> Result<Debt, DbError> {
+        let mut conn = self.conn.lock().expect("database mutex poisoned");
+        let tx = conn.transaction()?;
+        let now = now_rfc3339();
+        let paid_at: Option<String> = tx
+            .query_row(
+                "SELECT paid_at FROM debts WHERE id = ?1",
+                params![debt_id],
+                |row| row.get(0),
+            )
+            .optional()?
+            .ok_or_else(|| DbError::NotFound(format!("debt {debt_id}")))?;
+        if paid_at.is_none() {
+            tx.execute(
+                "UPDATE debts SET paid_at = ?2, updated_at = ?2 WHERE id = ?1",
+                params![debt_id, now],
+            )?;
+            insert_outbox(
+                &tx,
+                "debt",
+                debt_id,
+                "pay",
+                serde_json::json!({ "paid_at": now }),
+                &now,
+            )?;
+        }
+        tx.commit()?;
+        let sql = format!("SELECT {DEBT_COLUMNS} FROM debts WHERE id = ?1");
+        Ok(conn.query_row(sql.as_str(), params![debt_id], debt_from_row)?)
+    }
+
+    pub fn delete_debt(&self, debt_id: &str) -> Result<bool, DbError> {
+        let mut conn = self.conn.lock().expect("database mutex poisoned");
+        let tx = conn.transaction()?;
+        let now = now_rfc3339();
+        let changed = tx.execute("DELETE FROM debts WHERE id = ?1", params![debt_id])?;
+        if changed > 0 {
+            insert_outbox(&tx, "debt", debt_id, "delete", serde_json::json!({}), &now)?;
         }
         tx.commit()?;
         Ok(changed > 0)

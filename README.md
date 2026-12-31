@@ -27,6 +27,12 @@ The UI supports three languages (selectable in **Settings → Language**): **Eng
 - **Settings**: language selection, appearance mode (Auto/Light/Dark), and the 16 color themes (plus a reserved area for future preferences).
 - **Personal Profile**: view/edit username, password, and optional profile photo (stored on-device).
 
+## Feature 2 — Debts
+
+- Open **Features → Debts** to track individual debts: **amount**, **payment (due) date**, and **the person/place owed**.
+- **Add Debt** uses the same locked locale rules: Tomans + Solar Hijri date picker for Persian first-launch setup; currency/native date input for Gregorian setups.
+- Each debt card shows the creditor, amount, due date, and status, with **Mark as Paid** and delete (with confirmation), plus an outstanding total.
+
 ## Feature 1 — Installments
 
 - Tap **Add** to open the liquid-glass **Add Installment** bottom sheet.

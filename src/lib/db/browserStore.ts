@@ -1,8 +1,9 @@
 import { buildSchedulePreview } from "../installments/schedule";
 import type { LocalStore } from "./store";
-import type { CreateInstallmentInput, InstallmentPlan } from "./types";
+import type { CreateDebtInput, CreateInstallmentInput, Debt, InstallmentPlan } from "./types";
 
 const STORAGE_KEY = "mah.installments.v1";
+const DEBTS_STORAGE_KEY = "mah.debts.v1";
 
 /**
  * Browser-only fallback for `npm run dev` / `vite preview`, where the Tauri IPC
@@ -141,5 +142,65 @@ export const browserLocalStore: LocalStore = {
     const next = plans.filter((plan) => plan.id !== planId);
     writePlans(next);
     return next.length !== plans.length;
+  },
+
+  async listDebts() {
+    try {
+      const raw = localStorage.getItem(DEBTS_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as Debt[]) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async createDebt(input: CreateDebtInput) {
+    const creditor = input.creditor.trim();
+    if (!creditor || creditor.length > 120) {
+      throw new Error("Creditor must be between 1 and 120 characters");
+    }
+    if (input.amount_cents <= 0) {
+      throw new Error("Debt amount must be greater than zero");
+    }
+    const now = new Date().toISOString();
+    const debt: Debt = {
+      id: newId(),
+      creditor,
+      amount_cents: input.amount_cents,
+      due_date: input.due_date,
+      paid_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    const current = await this.listDebts();
+    localStorage.setItem(DEBTS_STORAGE_KEY, JSON.stringify([debt, ...current]));
+    return debt;
+  },
+
+  async markDebtPaid(debtId: string) {
+    const debts = await this.listDebts();
+    const now = new Date().toISOString();
+    let updated: Debt | null = null;
+    const next = debts.map((debt) => {
+      if (debt.id !== debtId) return debt;
+      const candidate: Debt = {
+        ...debt,
+        paid_at: debt.paid_at ?? now,
+        updated_at: now,
+      };
+      updated = candidate;
+      return candidate;
+    });
+    if (!updated) throw new Error(`not found: debt ${debtId}`);
+    localStorage.setItem(DEBTS_STORAGE_KEY, JSON.stringify(next));
+    return updated;
+  },
+
+  async deleteDebt(debtId: string) {
+    const debts = await this.listDebts();
+    const next = debts.filter((debt) => debt.id !== debtId);
+    localStorage.setItem(DEBTS_STORAGE_KEY, JSON.stringify(next));
+    return next.length !== debts.length;
   },
 };

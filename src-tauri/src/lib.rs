@@ -23,6 +23,10 @@ pub fn run() {
             commands::create_installment,
             commands::mark_installment_paid,
             commands::delete_installment,
+            commands::list_debts,
+            commands::create_debt,
+            commands::mark_debt_paid,
+            commands::delete_debt,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

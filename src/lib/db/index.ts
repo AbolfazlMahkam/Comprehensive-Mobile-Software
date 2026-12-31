@@ -1,7 +1,7 @@
 import { browserLocalStore } from "./browserStore";
 import type { LocalStore } from "./store";
 import { tauriLocalStore } from "./tauriStore";
-import type { CreateInstallmentInput } from "./types";
+import type { CreateDebtInput, CreateInstallmentInput } from "./types";
 
 /** True only inside the Tauri WebView, where Rust commands are available. */
 export function isTauriRuntime(): boolean {
@@ -30,13 +30,19 @@ export const localStore: LocalStore = {
     activeStore().markInstallmentPaid(entryId),
   deleteInstallment: (planId: string) =>
     activeStore().deleteInstallment(planId),
+  listDebts: () => activeStore().listDebts(),
+  createDebt: (input: CreateDebtInput) => activeStore().createDebt(input),
+  markDebtPaid: (debtId: string) => activeStore().markDebtPaid(debtId),
+  deleteDebt: (debtId: string) => activeStore().deleteDebt(debtId),
 };
 
 export type { LocalStore } from "./store";
 export { browserLocalStore } from "./browserStore";
 export { tauriLocalStore } from "./tauriStore";
 export type {
+  CreateDebtInput,
   CreateInstallmentInput,
+  Debt,
   InstallmentEntry,
   InstallmentPlan,
 } from "./types";
